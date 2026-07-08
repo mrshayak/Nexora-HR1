@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexora HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['Sora', 'sans-serif'],
+          body: ['Inter', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace']
+        },
+        colors: {
+          brand: { 500: '#7C3AED', 600: '#6D28D9', 700: '#4F46E5' }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; background:#F3F4F6; }
+  h1,h2,h3,h4,.font-display { font-family: 'Sora', sans-serif; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .gradient-brand { background: linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%); }
+  .scrollbar-thin::-webkit-scrollbar { width: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: #C4B5FD; border-radius: 4px; }
+  .modal-backdrop { background: rgba(17,24,39,0.55); }
+  .nav-link.active { background: rgba(255,255,255,0.15); }
+  table th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #6B7280; }
+  .pill { display:inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+</style>
+</head>
+<body class="text-gray-800">
+
+<!-- ===================== LOGIN SCREEN ===================== -->
+<div id="login-screen" class="min-h-screen flex">
+  <div class="hidden lg:flex w-1/2 gradient-brand relative overflow-hidden flex-col justify-between p-12 text-white">
+    <div class="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full"></div>
+    <div class="absolute -bottom-32 -left-10 w-80 h-80 bg-white/10 rounded-full"></div>
+    <div class="relative z-10 flex items-center gap-2">
+      <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+        <i data-lucide="sparkles" class="w-6 h-6"></i>
+      </div>
+      <span class="font-display font-bold text-xl">Nexora HR</span>
+    </div>
+    <div class="relative z-10">
+      <h1 class="font-display text-4xl font-800 leading-tight mb-4">People management,<br>beautifully simplified.</h1>
+      <p class="text-violet-100 max-w-sm">Manage employees, departments, attendance, leaves and payroll — all from one vibrant, modern dashboard.</p>
+    </div>
+    <div class="relative z-10 text-violet-200 text-sm">© 2026 Nexora HR. All rights reserved.</div>
+  </div>
+  <div class="w-full lg:w-1/2 flex items-center justify-center p-8">
+    <div class="w-full max-w-sm">
+      <div class="lg:hidden flex items-center gap-2 mb-8">
+        <div class="w-10 h-10 gradient-brand rounded-xl flex items-center justify-center text-white">
+          <i data-lucide="sparkles" class="w-6 h-6"></i>
+        </div>
+        <span class="font-display font-bold text-xl">Nexora HR</span>
+      </div>
+      <h2 class="font-display text-2xl font-bold mb-1">Welcome back</h2>
+      <p class="text-gray-500 mb-8 text-sm">Sign in to access your dashboard</p>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="text-sm font-medium text-gray-700">Email</label>
+          <input id="login-email" type="email" value="admin@nexorahr.com" class="w-full mt-1 px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" required>
+        </div>
+        <div>
+          <label class="text-sm font-medium text-gray-700">Password</label>
+          <input id="login-password" type="password" value="password123" class="w-full mt-1 px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" required>
+        </div>
+        <p id="login-error" class="text-red-500 text-sm hidden">Invalid email or password.</p>
+        <button type="submit" class="w-full gradient-brand text-white font-semibold py-2.5 rounded-xl hover:opacity-90 transition">Sign In</button>
+      </form>
+      <p class="text-xs text-gray-400 mt-6">Demo credentials: admin@nexorahr.com / password123</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== APP SHELL ===================== -->
+<div id="app-shell" class="hidden min-h-screen">
+  <div class="flex">
+    <!-- Sidebar -->
+    <aside class="w-64 min-h-screen gradient-brand text-white flex flex-col fixed">
+      <div class="flex items-center gap-2 px-6 py-6">
+        <div class="w-9 h-9 bg-white/20 rounded-xl flex items-center justify-center">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <span class="font-display font-bold text-lg">Nexora HR</span>
+      </div>
+      <nav class="flex-1 px-3 space-y-1 mt-4" id="sidebar-nav">
+        <a data-route="dashboard" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer hover:bg-white/10 transition"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Dashboard</span></a>
+        <a data-route="employees" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer hover:bg-white/10 transition"><i data-lucide="users" class="w-4 h-4"></i><span>Employees</span></a>
+        <a data-route="departments" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer hover:bg-white/10 transition"><i data-lucide="building-2" class="w-4 h-4"></i><span>Departments</span></a>
+        <a data-route="positions" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer hover:bg-white/10 transition"><i data-lucide="briefcase" class="w-4 h-4"></i><span>Positions</span></a>
+        <a data-route="attendance" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer hover:bg-white/10 transition"><i data-lucide="calendar-check" class="w-4 h-4"></i><span>Attendance</span></a>
+        <a data-route="leaves" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer hover:bg-white/10 transition"><i data-lucide="calendar-off" class="w-4 h-4"></i><span>Leaves</span></a>
+        <a data-route="payroll" class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer hover:bg-white/10 transition"><i data-lucide="wallet" class="w-4 h-4"></i><span>Payroll</span></a>
+      </nav>
+      <div class="p-3">
+        <button id="logout-btn" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 transition text-sm">
+          <i data-lucide="log-out" class="w-4 h-4"></i><span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="ml-64 flex-1 min-h-screen">
+      <header class="bg-white border-b border-gray-200 px-8 py-4 flex items-center justify-between sticky top-0 z-20">
+        <h1 id="page-title" class="font-display text-xl font-bold">Dashboard</h1>
+        <div class="flex items-center gap-3">
+          <img src="https://api.dicebear.com/7.x/initials/svg?seed=Admin&backgroundColor=6D28D9" class="w-9 h-9 rounded-full" alt="avatar">
+          <div class="text-sm">
+            <div class="font-semibold">Admin User</div>
+            <div class="text-gray-400 text-xs">Administrator</div>
+          </div>
+        </div>
+      </header>
+      <main id="content" class="p-8"></main>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL ROOT ===================== -->
+<div id="modal-root"></div>
+
+<script>
+/* =========================================================
+   STATE & CONSTANTS
+========================================================= */
+const DEFAULT_AVATAR = 'https://api.dicebear.com/7.x/initials/svg?backgroundColor=6D28D9';
+const STATUS_COLORS = {
+  'Active': 'bg-green-100 text-green-700',
+  'Inactive': 'bg-gray-100 text-gray-600',
+  'OnLeave': 'bg-orange-100 text-orange-700',
+  'Present': 'bg-green-100 text-green-700',
+  'Absent': 'bg-red-100 text-red-700',
+  'Late': 'bg-yellow-100 text-yellow-700',
+  'HalfDay': 'bg-blue-100 text-blue-700',
+  'Pending': 'bg-yellow-100 text-yellow-700',
+  'Approved': 'bg-green-100 text-green-700',
+  'Rejected': 'bg-red-100 text-red-700',
+  'Paid': 'bg-green-100 text-green-700'
+};
+const POSITION_COLORS = ['bg-violet-100 text-violet-700','bg-pink-100 text-pink-700','bg-cyan-100 text-cyan-700','bg-orange-100 text-orange-700','bg-blue-100 text-blue-700','bg-emerald-100 text-emerald-700'];
+let charts = {};
+let cache = { employees: [], departments: [], positions: [], attendance: [], leaves: [], payroll: [] };
+
+function icons() { lucide.createIcons(); }
+
+/* =========================================================
+   API HELPERS
+========================================================= */
+async function apiGet(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error((await res.json()).error || 'Request failed');
+  return res.json();
+}
+async function apiSend(path, method, body) {
+  const res = await fetch(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error((await res.json()).error || 'Request failed');
+  return res.json();
+}
+const apiPost = (p, b) => apiSend(p, 'POST', b);
+const apiPut = (p, b) => apiSend(p, 'PUT', b);
+async function apiDelete(path) {
+  const res = await fetch(path, { method: 'DELETE' });
+  if (!res.ok) throw new Error((await res.json()).error || 'Request failed');
+  return res.json();
+}
+
+function statusPill(status) {
+  const cls = STATUS_COLORS[status] || 'bg-gray-100 text-gray-600';
+  return `<span class="pill ${cls}">${status || 'N/A'}</span>`;
+}
+function positionPill(title, idx) {
+  const cls = POSITION_COLORS[idx % POSITION_COLORS.length];
+  return `<span class="pill ${cls}">${title || 'Unassigned'}</span>`;
+}
+function fmtMoney(n) { return '$' + Number(n || 0).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function fmtDate(d) { return d ? new Date(d).toLocaleDateString() : ''; }
+
+/* =========================================================
+   AUTH / LOGIN
+========================================================= */
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value;
+  const password = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  try {
+    const data = await apiPost('/api/login', { email, password });
+    localStorage.setItem('nexorahr_token', data.token);
+    localStorage.setItem('nexorahr_user', JSON.stringify(data.user));
+    errEl.classList.add('hidden');
+    boot();
+  } catch (err) {
+    errEl.textContent = err.message || 'Invalid email or password.';
+    errEl.classList.remove('hidden');
+  }
+});
+
+document.getElementById('logout-btn').addEventListener('click', () => {
+  localStorage.removeItem('nexorahr_token');
+  localStorage.removeItem('nexorahr_user');
+  location.reload();
+});
+
+function boot() {
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app-shell').classList.remove('hidden');
+  icons();
+  navigate('dashboard');
+}
+
+(function initAuth() {
+  if (localStorage.getItem('nexorahr_token')) boot();
+  else icons();
+})();
+
+/* =========================================================
+   ROUTING
+========================================================= */
+document.getElementById('sidebar-nav').addEventListener('click', (e) => {
+  const link = e.target.closest('[data-route]');
+  if (link) navigate(link.dataset.route);
+});
+
+const TITLES = {
+  dashboard: 'Dashboard', employees: 'Employees', departments: 'Departments',
+  positions: 'Positions', attendance: 'Attendance', leaves: 'Leaves', payroll: 'Payroll'
+};
+
+async function navigate(route) {
+  document.querySelectorAll('.nav-link').forEach(el => el.classList.toggle('active', el.dataset.route === route));
+  document.getElementById('page-title').textContent = TITLES[route] || 'Dashboard';
+  const content = document.getElementById('content');
+  content.innerHTML = `<div class="flex items-center justify-center py-24 text-gray-400"><i data-lucide="loader" class="w-6 h-6 animate-spin"></i></div>`;
+  icons();
+  try {
+    if (route === 'dashboard') await renderDashboard();
+    else if (route === 'employees') await renderEmployees();
+    else if (route === 'departments') await renderDepartments();
+    else if (route === 'positions') await renderPositions();
+    else if (route === 'attendance') await renderAttendance();
+    else if (route === 'leaves') await renderLeaves();
+    else if (route === 'payroll') await renderPayroll();
+  } catch (err) {
+    content.innerHTML = `<div class="bg-red-50 text-red-600 p-4 rounded-xl">${err.message}</div>`;
+  }
+}
+
+/* =========================================================
+   DASHBOARD
+========================================================= */
+async function renderDashboard() {
+  const stats = await apiGet('/api/dashboard/stats');
+  const c = stats.cards;
+  const content = document.getElementById('content');
+  content.innerHTML = `
+    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
+      ${statCard('Total Employees', c.total_employees, 'users', 'from-blue-500 to-blue-600')}
+      ${statCard('Departments', c.total_departments, 'building-2', 'from-emerald-500 to-emerald-600')}
+      ${statCard('Present Today', c.present_today, 'calendar-check', 'from-orange-400 to-orange-500')}
+      ${statCard('Pending Leaves', c.pending_leaves, 'calendar-off', 'from-pink-500 to-pink-600')}
+      ${statCard('Monthly Payroll', fmtMoney(c.monthly_payroll), 'wallet', 'from-cyan-500 to-cyan-600')}
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+      <div class="bg-white rounded-2xl p-5 shadow-sm lg:col-span-1">
+        <h3 class="font-display font-semibold mb-4">Hiring Trend</h3>
+        <canvas id="chart-hiring" height="200"></canvas>
+      </div>
+      <div class="bg-white rounded-2xl p-5 shadow-sm lg:col-span-1">
+        <h3 class="font-display font-semibold mb-4">Department Mix</h3>
+        <canvas id="chart-dept" height="200"></canvas>
+      </div>
+      <div class="bg-white rounded-2xl p-5 shadow-sm lg:col-span-1">
+        <h3 class="font-display font-semibold mb-4">Employees by Position</h3>
+        <div class="space-y-3 max-h-64 overflow-y-auto scrollbar-thin pr-2">
+          ${stats.employees_by_position.map((e,i) => `
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <img src="${e.profile_pic || DEFAULT_AVATAR + '&seed=' + encodeURIComponent(e.name)}" class="w-8 h-8 rounded-full object-cover">
+                <span class="text-sm font-medium">${e.name}</span>
+              </div>
+              ${positionPill(e.position_title, i)}
+            </div>
+          `).join('') || '<p class="text-gray-400 text-sm">No employees yet.</p>'}
+        </div>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm">
+        <h3 class="font-display font-semibold mb-4">Attendance Trend</h3>
+        <canvas id="chart-attendance" height="180"></canvas>
+      </div>
+      <div class="bg-white rounded-2xl p-5 shadow-sm">
+        <h3 class="font-display font-semibold mb-4">Status Breakdown</h3>
+        <canvas id="chart-status" height="180"></canvas>
+      </div>
+    </div>
+  `;
+  icons();
+
+  Object.values(charts).forEach(ch => ch && ch.destroy());
+
+  charts.hiring = new Chart(document.getElementById('chart-hiring'), {
+    type: 'bar',
+    data: { labels: stats.hiring_trend.labels, datasets: [{ label: 'Hires', data: stats.hiring_trend.data, backgroundColor: '#7C3AED', borderRadius: 6 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+  });
+
+  charts.dept = new Chart(document.getElementById('chart-dept'), {
+    type: 'doughnut',
+    data: {
+      labels: stats.department_mix.labels,
+      datasets: [{ data: stats.department_mix.data, backgroundColor: ['#7C3AED','#F97316','#06B6D4','#EC4899','#10B981','#F59E0B','#3B82F6'] }]
+    },
+    options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } } }
+  });
+
+  charts.attendance = new Chart(document.getElementById('chart-attendance'), {
+    type: 'line',
+    data: { labels: stats.attendance_trend.labels, datasets: [{ label: 'Present', data: stats.attendance_trend.data, borderColor: '#4F46E5', backgroundColor: 'rgba(124,58,237,0.15)', fill: true, tension: 0.4 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+  });
+
+  charts.status = new Chart(document.getElementById('chart-status'), {
+    type: 'doughnut',
+    data: {
+      labels: stats.status_breakdown.labels,
+      datasets: [{ data: stats.status_breakdown.data, backgroundColor: ['#10B981','#F97316','#EF4444','#3B82F6','#EC4899'] }]
+    },
+    options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } } }
+  });
+}
+
+function statCard(label, value, icon, gradient) {
+  return `
+    <div class="rounded-2xl p-5 text-white shadow-sm bg-gradient-to-br ${gradient}">
+      <div class="flex items-center justify-between mb-4">
+        <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center"><i data-lucide="${icon}" class="w-5 h-5"></i></div>
+      </div>
+      <div class="text-2xl font-display font-bold">${value}</div>
+      <div class="text-white/80 text-sm">${label}</div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   IMAGE RESIZE HELPER (Canvas -> Base64, max 200x200)
+========================================================= */
+function resizeImageToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 200;
+        let { width, height } = img;
+        if (width > height) {
+          if (width > maxDim) { height *= maxDim / width; width = maxDim; }
+        } else {
+          if (height > maxDim) { width *= maxDim / height; height = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/* =========================================================
+   MODAL HELPERS
+========================================================= */
+function openModal(html) {
+  document.getElementById('modal-root').innerHTML = `
+    <div class="fixed inset-0 modal-backdrop flex items-center justify-center z-50 p-4" id="modal-overlay">
+      <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto scrollbar-thin shadow-xl">
+        ${html}
+      </div>
+    </div>`;
+  icons();
+  document.getElementById('modal-overlay').addEventListener('click', (e) => {
+    if (e.target.id === 'modal-overlay') closeModal();
+  });
+}
+function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+
+function modalHeader(title) {
+  return `
+    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+      <h3 class="font-display font-bold text-lg">${title}</h3>
+      <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>`;
+}
+
+/* ================
